@@ -137,7 +137,9 @@ namespace Teretana.Data.Migrations
                     b.HasIndex("ClanId");
 
                     b.HasIndex("Status", "Datum")
-                        .HasDatabaseName("IX_Uplate_Status_Datum");
+                        .HasDatabaseName("IX_Uplate_Status_Datum_Incl");
+
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Status", "Datum"), new[] { "ClanId", "Iznos" });
 
                     b.ToTable("Uplate");
                 });
