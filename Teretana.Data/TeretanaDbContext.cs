@@ -35,9 +35,9 @@ namespace Teretana.Data
                 e.Property(x => x.Iznos).HasPrecision(10, 2);
                 e.Property(x => x.Status).HasConversion<string>().HasMaxLength(20);
                 e.HasOne(x => x.Clan).WithMany(c => c.Uplate).HasForeignKey(x => x.ClanId);
-                e.HasIndex(x => new { x.Datum, x.Status })
+                e.HasIndex(x => new { x.Status, x.Datum })
                 .IncludeProperties(x => new { x.ClanId, x.Iznos })
-                .HasDatabaseName("IX_Uplate_Datum_Status_Incl");
+                .HasDatabaseName("IX_Uplate_Status_Datum_Incl");
             });
 
             b.Entity<Trening>(e =>

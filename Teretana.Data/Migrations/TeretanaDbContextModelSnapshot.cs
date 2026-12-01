@@ -136,10 +136,10 @@ namespace Teretana.Data.Migrations
 
                     b.HasIndex("ClanId");
 
-                    b.HasIndex("Datum", "Status")
-                        .HasDatabaseName("IX_Uplate_Datum_Status_Incl");
+                    b.HasIndex("Status", "Datum")
+                        .HasDatabaseName("IX_Uplate_Status_Datum_Incl");
 
-                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Datum", "Status"), new[] { "ClanId", "Iznos" });
+                    SqlServerIndexBuilderExtensions.IncludeProperties(b.HasIndex("Status", "Datum"), new[] { "ClanId", "Iznos" });
 
                     b.ToTable("Uplate");
                 });
