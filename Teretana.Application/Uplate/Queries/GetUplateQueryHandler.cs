@@ -1,24 +1,21 @@
 ﻿using MediatR;
-using Microsoft.EntityFrameworkCore;
-using Teretana.Data;
+using Teretana.Domain.Interfaces;
 
 namespace Teretana.Application.Uplate.Queries;
 
 public class GetUplateQueryHandler : IRequestHandler<GetUplateQuery, List<UplataDto>>
 {
-    private readonly TeretanaDbContext _db;
+    private readonly IUnitOfWork _uow;
 
-    public GetUplateQueryHandler(TeretanaDbContext db) => _db = db;
+    public GetUplateQueryHandler(IUnitOfWork uow) => _uow = uow;
 
     public async Task<List<UplataDto>> Handle(GetUplateQuery request, CancellationToken ct)
     {
-        return await _db.Uplate
-            .AsNoTracking()
-            .Where(u => u.Status == request.Status
-                     && u.Datum >= request.Od
-                     && u.Datum < request.Do)
-            .OrderBy(u => u.Datum)
+        var uplate = await _uow.Uplate.GetByStatusAndPeriodAsync(
+            request.Status, request.Od, request.Do, ct);
+
+        return uplate
             .Select(u => new UplataDto(u.Id, u.ClanId, u.Datum, u.Status, u.Iznos))
-            .ToListAsync(ct);
+            .ToList();
     }
 }
