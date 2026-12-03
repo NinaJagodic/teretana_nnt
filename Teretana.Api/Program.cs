@@ -1,5 +1,8 @@
+using FluentValidation;
 using Microsoft.EntityFrameworkCore;
 using System.Text.Json.Serialization;
+using Teretana.Api.ExceptionHandling;
+using Teretana.Application.Behaviors;
 using Teretana.Application.Uplate.Queries;
 using Teretana.Data;
 using Teretana.Domain.Interfaces;
@@ -15,7 +18,15 @@ builder.Services.AddDbContext<TeretanaDbContext>(options =>
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
 builder.Services.AddMediatR(cfg =>
-    cfg.RegisterServicesFromAssembly(typeof(GetUplateQuery).Assembly));
+{
+    cfg.RegisterServicesFromAssembly(typeof(GetUplateQuery).Assembly);
+    cfg.AddOpenBehavior(typeof(ValidationBehavior<,>));
+});
+
+builder.Services.AddValidatorsFromAssembly(typeof(GetUplateQuery).Assembly); 
+
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();  
+builder.Services.AddProblemDetails();                                          
 
 builder.Services.AddControllers()
     .AddJsonOptions(o => o.JsonSerializerOptions.Converters.Add(new JsonStringEnumConverter()));
@@ -29,6 +40,8 @@ if (args.Contains("--seed"))
     await DbSeeder.SeedAsync(db);
     return;
 }
+
+app.UseExceptionHandler();                                
 
 if (app.Environment.IsDevelopment())
 {

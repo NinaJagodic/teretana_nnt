@@ -8,3 +8,39 @@ GET {{Teretana.Api_HostAddress}}/uplate?status=Placena&od=2026-01-01&do=2026-01-
 
 ### Filter C (~30 000 redova)
 GET {{Teretana.Api_HostAddress}}/uplate?status=Placena&od=2025-01-01&do=2026-01-01
+
+### Redovan član - 201
+POST {{Teretana.Api_HostAddress}}/clanovi
+Content-Type: application/json
+
+{ "ime": "Ana", "prezime": "Petrović", "email": "ana@test.com", "tip": "Redovan" }
+
+### Isti email - 400
+POST {{Teretana.Api_HostAddress}}/clanovi
+Content-Type: application/json
+
+{ "ime": "Ana", "prezime": "Petrović", "email": "ana@test.com", "tip": "Redovan" }
+
+### Studentski član - 201
+POST {{Teretana.Api_HostAddress}}/clanovi
+Content-Type: application/json
+
+{ "ime": "Marko", "prezime": "Jović", "email": "marko@test.com", "tip": "Student", "fakultet": "FON", "popust": 20 }
+
+### Student bez fakulteta - 400
+POST {{Teretana.Api_HostAddress}}/clanovi
+Content-Type: application/json
+
+{ "ime": "Mila", "prezime": "Ilić", "email": "mila@test.com", "tip": "Student", "popust": 20 }
+
+### Neispravan email - 400
+POST {{Teretana.Api_HostAddress}}/clanovi
+Content-Type: application/json
+
+{ "ime": "Pera", "prezime": "Perić", "email": "nijeemail", "tip": "Redovan" }
+
+### Postojeći član - 200
+GET {{Teretana.Api_HostAddress}}/clanovi/1
+
+### Nepostojeći član - 404
+GET {{Teretana.Api_HostAddress}}/clanovi/999999
