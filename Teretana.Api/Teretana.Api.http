@@ -71,3 +71,51 @@ Content-Type: application/json
 
 ### Pročitaj uplatu - 200 (zameni 100001 ID-jem iz odgovora na prvi zahtev)
 GET {{Teretana.Api_HostAddress}}/uplate/100001
+
+### Napravi trening (kapacitet 2) - 201
+POST {{Teretana.Api_HostAddress}}/treninzi
+Content-Type: application/json
+
+{ "naziv": "Crossfit", "trener": "Ivan", "kapacitet": 2, "terminPocetka": "2027-01-15T18:00:00" }
+
+### Prijava člana 1 - 201 (zameni 1 Id-jem treninga iz odgovora)
+POST {{Teretana.Api_HostAddress}}/treninzi/1/prijave
+Content-Type: application/json
+
+{ "clanId": 1 }
+
+### Ista prijava ponovo - 409
+POST {{Teretana.Api_HostAddress}}/treninzi/1/prijave
+Content-Type: application/json
+
+{ "clanId": 1 }
+
+### Drugi član - 201
+POST {{Teretana.Api_HostAddress}}/treninzi/1/prijave
+Content-Type: application/json
+
+{ "clanId": 2 }
+
+### Treći član, trening pun - 409
+POST {{Teretana.Api_HostAddress}}/treninzi/1/prijave
+Content-Type: application/json
+
+{ "clanId": 3 }
+
+### Nepostojeći trening - 404
+POST {{Teretana.Api_HostAddress}}/treninzi/999999/prijave
+Content-Type: application/json
+
+{ "clanId": 1 }
+
+### Nepostojeći član - 404
+POST {{Teretana.Api_HostAddress}}/treninzi/1/prijave
+Content-Type: application/json
+
+{ "clanId": 999999 }
+
+### Trening u prošlosti - 400
+POST {{Teretana.Api_HostAddress}}/treninzi
+Content-Type: application/json
+
+{ "naziv": "Yoga", "trener": "Ana", "kapacitet": 10, "terminPocetka": "2020-01-01T10:00:00" }
