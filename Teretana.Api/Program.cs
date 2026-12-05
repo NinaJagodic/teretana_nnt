@@ -20,8 +20,7 @@ var builder = WebApplication.CreateBuilder(args);
 builder.Services.AddOpenApi();
 
 builder.Services.AddDbContext<TeretanaDbContext>(options =>
-    options.UseSqlServer(builder.Configuration.GetConnectionString("TeretanaDb"))
-           .EnableSensitiveDataLogging());
+    options.UseSqlServer(builder.Configuration.GetConnectionString("TeretanaDb")));
 
 builder.Services.AddScoped<IUnitOfWork, UnitOfWork>();
 
@@ -42,30 +41,17 @@ var jwtKey = builder.Configuration["Jwt:Key"]
     ?? throw new InvalidOperationException("Jwt:Key nije podešen (user-secrets).");
 
 builder.Services.AddAuthentication(JwtBearerDefaults.AuthenticationScheme)
-    .AddJwtBearer(o =>
+    .AddJwtBearer(o => o.TokenValidationParameters = new TokenValidationParameters
     {
-        o.TokenValidationParameters = new TokenValidationParameters
-        {
-            ValidateIssuer = true,
-            ValidIssuer = builder.Configuration["Jwt:Issuer"],
-            ValidateAudience = true,
-            ValidAudience = builder.Configuration["Jwt:Audience"],
-            ValidateLifetime = true,
-            ValidateIssuerSigningKey = true,
-            IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
-            RoleClaimType = ClaimTypes.Role,
-            ClockSkew = TimeSpan.Zero
-        };
-
-        // PRIVREMENO: ispis zaglavlja radi dijagnostike, posle obriši
-        o.Events = new JwtBearerEvents
-        {
-            OnMessageReceived = ctx =>
-            {
-                Console.WriteLine("Authorization header: [" + ctx.Request.Headers.Authorization + "]");
-                return Task.CompletedTask;
-            }
-        };
+        ValidateIssuer = true,
+        ValidIssuer = builder.Configuration["Jwt:Issuer"],
+        ValidateAudience = true,
+        ValidAudience = builder.Configuration["Jwt:Audience"],
+        ValidateLifetime = true,
+        ValidateIssuerSigningKey = true,
+        IssuerSigningKey = new SymmetricSecurityKey(Encoding.UTF8.GetBytes(jwtKey)),
+        RoleClaimType = ClaimTypes.Role,
+        ClockSkew = TimeSpan.Zero
     });
 
 builder.Services.AddAuthorization();
