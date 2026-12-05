@@ -44,3 +44,30 @@ GET {{Teretana.Api_HostAddress}}/clanovi/1
 
 ### Nepostojeći član - 404
 GET {{Teretana.Api_HostAddress}}/clanovi/999999
+
+### Ispravna uplata - 201
+POST {{Teretana.Api_HostAddress}}/uplate
+Content-Type: application/json
+
+{ "clanId": 1, "iznos": 4500, "status": "Placena" }
+
+### Nepostojeći član - 404
+POST {{Teretana.Api_HostAddress}}/uplate
+Content-Type: application/json
+
+{ "clanId": 999999, "iznos": 4500, "status": "Placena" }
+
+### Negativan iznos - 400
+POST {{Teretana.Api_HostAddress}}/uplate
+Content-Type: application/json
+
+{ "clanId": 1, "iznos": -10, "status": "Placena" }
+
+### Nepoznat status - 400
+POST {{Teretana.Api_HostAddress}}/uplate
+Content-Type: application/json
+
+{ "clanId": 1, "iznos": 4500, "status": "Nepostoji" }
+
+### Pročitaj uplatu - 200 (zameni 100001 ID-jem iz odgovora na prvi zahtev)
+GET {{Teretana.Api_HostAddress}}/uplate/100001

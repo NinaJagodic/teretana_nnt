@@ -25,7 +25,8 @@ builder.Services.AddMediatR(cfg =>
 
 builder.Services.AddValidatorsFromAssembly(typeof(GetUplateQuery).Assembly); 
 
-builder.Services.AddExceptionHandler<ValidationExceptionHandler>();  
+builder.Services.AddExceptionHandler<ValidationExceptionHandler>();
+builder.Services.AddExceptionHandler<NotFoundExceptionHandler>();
 builder.Services.AddProblemDetails();                                          
 
 builder.Services.AddControllers()

@@ -2,6 +2,7 @@
 using Microsoft.AspNetCore.Mvc;
 using Teretana.Application.Uplate.Queries;
 using Teretana.Domain.Entities;
+using Teretana.Application.Uplate.Commands;
 
 namespace Teretana.Api.Controllers;
 
@@ -23,5 +24,19 @@ public class UplateController : ControllerBase
         var rezultat = await _mediator.Send(new GetUplateQuery(status, od, @do), ct);
         Response.Headers["X-Broj-Redova"] = rezultat.Count.ToString();
         return Ok(rezultat);
+    }
+
+    [HttpPost]
+    public async Task<IActionResult> Create(CreateUplataCommand command, CancellationToken ct)
+    {
+        var id = await _mediator.Send(command, ct);
+        return CreatedAtAction(nameof(GetById), new { id }, new { id });
+    }
+
+    [HttpGet("{id:int}")]
+    public async Task<ActionResult<UplataDto>> GetById(int id, CancellationToken ct)
+    {
+        var uplata = await _mediator.Send(new GetUplataQuery(id), ct);
+        return uplata is null ? NotFound() : Ok(uplata);
     }
 }
