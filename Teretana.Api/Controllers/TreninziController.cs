@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Teretana.Application.Treninzi.Commands;
 
@@ -15,6 +16,7 @@ public class TreninziController : ControllerBase
     public TreninziController(IMediator mediator) => _mediator = mediator;
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(CreateTreningCommand command, CancellationToken ct)
     {
         var id = await _mediator.Send(command, ct);
@@ -22,6 +24,7 @@ public class TreninziController : ControllerBase
     }
 
     [HttpPost("{id:int}/prijave")]
+    [Authorize]
     public async Task<IActionResult> Prijavi(int id, PrijavaRequest request, CancellationToken ct)
     {
         await _mediator.Send(new PrijaviClanaCommand(id, request.ClanId), ct);

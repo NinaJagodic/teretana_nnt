@@ -1,8 +1,9 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
+using Teretana.Application.Uplate.Commands;
 using Teretana.Application.Uplate.Queries;
 using Teretana.Domain.Entities;
-using Teretana.Application.Uplate.Commands;
 
 namespace Teretana.Api.Controllers;
 
@@ -27,6 +28,7 @@ public class UplateController : ControllerBase
     }
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(CreateUplataCommand command, CancellationToken ct)
     {
         var id = await _mediator.Send(command, ct);

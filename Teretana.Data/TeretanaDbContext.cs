@@ -3,10 +3,12 @@ using System;
 using System.Collections.Generic;
 using System.Text;
 using Teretana.Domain.Entities;
+using Microsoft.AspNetCore.Identity;
+using Microsoft.AspNetCore.Identity.EntityFrameworkCore;
 
 namespace Teretana.Data
 {
-    public class TeretanaDbContext : DbContext
+    public class TeretanaDbContext : IdentityDbContext<IdentityUser>
     {
         public TeretanaDbContext(DbContextOptions<TeretanaDbContext> options) : base(options) { }
 
@@ -17,6 +19,7 @@ namespace Teretana.Data
 
         protected override void OnModelCreating(ModelBuilder b)
         {
+            base.OnModelCreating(b);
             b.Entity<Clan>(e =>
             {
                 e.Property(x => x.Ime).HasMaxLength(50).IsRequired();

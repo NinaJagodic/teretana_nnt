@@ -1,4 +1,4 @@
-@Teretana.Api_HostAddress = http://localhost:5016
+@Teretana.Api_HostAddress = https://localhost:7205
 
 ### Filter A (~8 redova)
 GET {{Teretana.Api_HostAddress}}/uplate?status=Istekla&od=2026-03-10T00:00:00&do=2026-03-10T12:00:00
@@ -119,3 +119,82 @@ POST {{Teretana.Api_HostAddress}}/treninzi
 Content-Type: application/json
 
 { "naziv": "Yoga", "trener": "Ana", "kapacitet": 10, "terminPocetka": "2020-01-01T10:00:00" }
+
+### Registracija - 201
+POST {{Teretana.Api_HostAddress}}/auth/register
+Content-Type: application/json
+
+{ "email": "korisnik@test.com", "password": "Test123!" }
+
+### Isti email - 409
+POST {{Teretana.Api_HostAddress}}/auth/register
+Content-Type: application/json
+
+{ "email": "korisnik@test.com", "password": "Test123!" }
+
+### Slaba lozinka - 400
+POST {{Teretana.Api_HostAddress}}/auth/register
+Content-Type: application/json
+
+{ "email": "slab@test.com", "password": "abc" }
+
+### Pogrešna lozinka - 401
+POST {{Teretana.Api_HostAddress}}/auth/login
+Content-Type: application/json
+
+{ "email": "korisnik@test.com", "password": "Pogresna1!" }
+
+### Login Member - 200
+# @name loginMember
+POST {{Teretana.Api_HostAddress}}/auth/login
+Content-Type: application/json
+
+{ "email": "korisnik@test.com", "password": "Test123!" }
+
+### Login Admin - 200
+# @name loginAdmin
+POST {{Teretana.Api_HostAddress}}/auth/login
+Content-Type: application/json
+
+{ "email": "admin@teretana.com", "password": "Admin123!" }
+
+### Dodavanje člana bez tokena - 401
+POST {{Teretana.Api_HostAddress}}/clanovi
+Content-Type: application/json
+
+{ "ime": "Test", "prezime": "Test", "email": "t1@test.com", "tip": "Redovan" }
+
+### Dodavanje člana kao Member - 403
+POST {{Teretana.Api_HostAddress}}/clanovi
+Content-Type: application/json
+Authorization: Bearer {{loginMember.response.body.$.token}}
+
+{ "ime": "Test", "prezime": "Test", "email": "t2@test.com", "tip": "Redovan" }
+
+### Dodavanje člana kao Admin - 201
+POST {{Teretana.Api_HostAddress}}/clanovi
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+{ "ime": "Test", "prezime": "Test", "email": "t3@test.com", "tip": "Redovan" }
+
+### Prijava na trening kao Member - 201 (trening 1 postoji iz prethodnog testa)
+POST {{Teretana.Api_HostAddress}}/treninzi/1/prijave
+Content-Type: application/json
+Authorization: Bearer {{loginMember.response.body.$.token}}
+
+{ "clanId": 5 }
+
+### Novi trening, kapacitet 20 - 201 (Admin)
+POST {{Teretana.Api_HostAddress}}/treninzi
+Content-Type: application/json
+Authorization: Bearer {{loginAdmin.response.body.$.token}}
+
+{ "naziv": "Pilates", "trener": "Maja", "kapacitet": 20, "terminPocetka": "2027-02-10T18:00:00" }
+
+### Prijava na novi trening kao Member - 201 
+POST {{Teretana.Api_HostAddress}}/treninzi/2/prijave
+Content-Type: application/json
+Authorization: Bearer {{loginMember.response.body.$.token}}
+
+{ "clanId": 5 }

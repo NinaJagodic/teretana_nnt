@@ -1,4 +1,5 @@
 ﻿using MediatR;
+using Microsoft.AspNetCore.Authorization;
 using Microsoft.AspNetCore.Mvc;
 using Teretana.Application.Clanovi.Commands;
 using Teretana.Application.Clanovi.Queries;
@@ -14,6 +15,7 @@ public class ClanoviController : ControllerBase
     public ClanoviController(IMediator mediator) => _mediator = mediator;
 
     [HttpPost]
+    [Authorize(Roles = "Admin")]
     public async Task<IActionResult> Create(CreateClanCommand command, CancellationToken ct)
     {
         var id = await _mediator.Send(command, ct);
